@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로또 번호 추천</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 520px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, #e94560, #ff6b6b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: #a0a0a0;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+
+    .lotto-set {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 1.5rem 1.25rem;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .set-label {
+      font-size: 0.85rem;
+      color: #e94560;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .balls {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .ball {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      box-shadow: inset -3px -3px 8px rgba(0, 0, 0, 0.2),
+                  0 4px 8px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .ball:hover {
+      transform: scale(1.08);
+    }
+
+    .ball.yellow { background: linear-gradient(145deg, #f9d923, #e6c420); }
+    .ball.blue { background: linear-gradient(145deg, #3b82f6, #2563eb); }
+    .ball.red { background: linear-gradient(145deg, #ef4444, #dc2626); }
+    .ball.gray { background: linear-gradient(145deg, #6b7280, #4b5563); }
+    .ball.green { background: linear-gradient(145deg, #22c55e, #16a34a); }
+
+    .btn {
+      margin-top: 2rem;
+      padding: 1rem 2.5rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #e94560, #ff6b6b);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(233, 69, 96, 0.5);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .ball-enter {
+      animation: popIn 0.4s ease forwards;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.15);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎱 로또 번호 추천</h1>
+    <p class="subtitle">1~45 번호 중 무작위 6개를 추천해 드려요</p>
+
+    <div id="lotto-sets"></div>
+
+    <button class="btn" type="button" id="generate-btn">새 번호 뽑기</button>
+  </div>
+
+  <script>
+    const BALL_COLORS = ['yellow', 'blue', 'red', 'gray', 'green'];
+
+    function getRandomLottoNumbers() {
+      const numbers = [];
+      while (numbers.length < 6) {
+        const num = Math.floor(Math.random() * 45) + 1;
+        if (!numbers.includes(num)) numbers.push(num);
+      }
+      return numbers.sort((a, b) => a - b);
+    }
+
+    function getBallColor(num) {
+      if (num <= 10) return BALL_COLORS[0]; // yellow
+      if (num <= 20) return BALL_COLORS[1]; // blue
+      if (num <= 30) return BALL_COLORS[2]; // red
+      if (num <= 40) return BALL_COLORS[3]; // gray
+      return BALL_COLORS[4]; // green
+    }
+
+    function renderLottoSets(count = 5) {
+      const container = document.getElementById('lotto-sets');
+      container.innerHTML = '';
+
+      for (let i = 0; i < count; i++) {
+        const numbers = getRandomLottoNumbers();
+        const setEl = document.createElement('div');
+        setEl.className = 'lotto-set';
+        setEl.innerHTML = `
+          <div class="set-label">추천 ${i + 1}</div>
+          <div class="balls">
+            ${numbers.map((n, idx) => `
+              <span class="ball ${getBallColor(n)} ball-enter" style="animation-delay: ${idx * 0.05}s">${n}</span>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(setEl);
+      }
+    }
+
+    document.getElementById('generate-btn').addEventListener('click', () => {
+      renderLottoSets();
+    });
+
+    renderLottoSets();
+  </script>
+</body>
+</html>
